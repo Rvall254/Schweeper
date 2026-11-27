@@ -1213,6 +1213,84 @@ MonoBehaviour:
   degreesPerSecond: 2.7
   startAngle: 330
   paused: 0
+--- !u!1 &283154404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 283154406}
+  - component: {fileID: 283154405}
+  m_Layer: 0
+  m_Name: LevelSelectDebrisField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &283154405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 283154404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 847dd95b3336f394aaae1a25f14fd354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Schweeper.Visual.MainMenuDebrisField
+  debrisPrefabs:
+  - {fileID: 919132149155446097, guid: c8c822ab0a58d1f4d9e6455038499409, type: 3}
+  - {fileID: 919132149155446097, guid: c18ae0ea3c17cd64289a987d12338e04, type: 3}
+  - {fileID: 919132149155446097, guid: 937c535534c30dc47b3811c80fe8fc90, type: 3}
+  - {fileID: 919132149155446097, guid: 062d3eb54ae19c143a4dc42446d18087, type: 3}
+  - {fileID: 919132149155446097, guid: 820ea4888c4b5964686e288afbb85874, type: 3}
+  - {fileID: 919132149155446097, guid: 21936a910c5efbf4688d6f0db203d5d2, type: 3}
+  - {fileID: 919132149155446097, guid: 90ff1de78cf47464ba51647a3844fd56, type: 3}
+  fallbackMeshes:
+  - {fileID: 4300000, guid: 73c7c910e6400ab46adde66cdfe90019, type: 2}
+  - {fileID: 4300000, guid: f10d8c48f9856ee41b42466894944489, type: 2}
+  - {fileID: 4300000, guid: 4863638c20f8789458e5c7c41580a482, type: 2}
+  trashMaterials: []
+  orbitalCount: 333
+  orbitalRadiusRange: {x: 14, y: 62}
+  orbitalHeightRange: {x: -4.5, y: 4.5}
+  orbitalSpeedDegRange: {x: 2, y: 6}
+  orbitalScaleRange: {x: 0.1, y: 0.1}
+  foregroundCount: 0
+  fgViewportX: {x: 0.34, y: 0.58}
+  fgViewportY: {x: 0.16, y: 0.84}
+  fgDistanceRange: {x: 12, y: 24}
+  fgCloseScaleRange: {x: 0.55, y: 1.05}
+  fgViewportDriftSpeed: {x: 0.012, y: 0.032}
+  backgroundCount: 111
+  bgRadiusRange: {x: 35, y: 92}
+  bgHeightRange: {x: -28, y: -10}
+  bgScaleRange: {x: 0.2, y: 0.2}
+  enableBackgroundBlur: 0
+  blurStartDistance: 32
+  blurEndDistance: 135
+  blurMaxRadius: 0.55
+  seed: 2026
+  tumbleSpeedRange: {x: 8, y: 26}
+--- !u!4 &283154406
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 283154404}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &340998629
 GameObject:
   m_ObjectHideFlags: 0
@@ -7733,3 +7811,4 @@ SceneRoots:
   - {fileID: 2040922404}
   - {fileID: 2004722766}
   - {fileID: 378804121}
+  - {fileID: 283154406}
