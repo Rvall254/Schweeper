@@ -39,8 +39,8 @@ public class Mothership : MonoBehaviour
     [Header("Drones")]
     public DroneController dronePrefab;
     public Transform dockPoint;
-    public int totalDrones = 6;
-    public int dronesPerLaunch = 3;
+    public int totalDrones = 4;
+    public int dronesPerLaunch = 1;
     public float launchRange = 25f;
     public float droneRespawnTime = 6f;
 
