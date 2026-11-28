@@ -33,6 +33,9 @@ public static class GameProgress
         set { PlayerPrefs.SetFloat(P + "volume", value); AudioListener.volume = value; PlayerPrefs.Save(); }
     }
 
+    /// <summary>True jika boss fight planet ini pernah dimenangkan.</summary>
+    public static bool IsBossDefeated(string planetId) { return GetStars(planetId + "_boss") > 0; }
+
     public static int GetStars(string id) { return PlayerPrefs.GetInt(P + "stars_" + id, 0); }
     public static float GetBestTime(string id) { return PlayerPrefs.GetFloat(P + "time_" + id, 0f); }
 
@@ -52,6 +55,8 @@ public static class GameProgress
         {
             PlayerPrefs.DeleteKey(P + "stars_" + p.id);
             PlayerPrefs.DeleteKey(P + "time_" + p.id);
+            PlayerPrefs.DeleteKey(P + "stars_" + p.id + "_boss");
+            PlayerPrefs.DeleteKey(P + "time_" + p.id + "_boss");
         }
         PlayerPrefs.Save();
     }
@@ -65,6 +70,9 @@ public static class GameFlow
 {
     public static string PendingStory = "prologue";
     public static PlanetData CurrentLevel;
+
+    /// <summary>True saat scene Gameplay dimuat sebagai boss fight Mars (bukan pembersihan sampah).</summary>
+    public static bool BossFightActive;
 
     public static PlanetData Level
     {
@@ -80,6 +88,7 @@ public static class GameFlow
     public static void Load(string scene)
     {
         Time.timeScale = 1f;
+        if (scene != SceneNames.Gameplay) BossFightActive = false;      // mode boss hanya bertahan untuk Gameplay (mis. Coba Lagi)
         GameManager.ResetStaticState();
         PlayerInput.LaunchLocked = false;
         SceneManager.LoadScene(scene);
@@ -116,11 +125,33 @@ public static class GameFlow
     public static void StartLevel(PlanetData planet)
     {
         CurrentLevel = planet;
+        BossFightActive = false;
+        Load(SceneNames.Gameplay);
+    }
+
+    /// <summary>Mars sudah dibersihkan tetapi bosnya belum dikalahkan.</summary>
+    public static bool IsBossPending(PlanetData p)
+    {
+        return p != null && p.id == "mars" && GameProgress.GetStars("mars") > 0 && !GameProgress.IsBossDefeated("mars");
+    }
+
+    /// <summary>Mulai boss fight Mars (dipanggil setelah layar peringatan).</summary>
+    public static void StartBossFight()
+    {
+        CurrentLevel = PlanetDatabase.Get("mars");
+        BossFightActive = true;
         Load(SceneNames.Gameplay);
     }
 
     public static void AfterLevelWon(bool wasTutorial)
     {
+        // Mars selesai dibersihkan -> layar kedip merah + warning boss fight
+        if (!BossFightActive && Level.id == "mars" && !GameProgress.IsBossDefeated("mars"))
+        {
+            BossWarningOverlay.PlayThenStartBossFight();
+            return;
+        }
+
         if ((wasTutorial || Level.id == "earth") && !GameProgress.ExpansionSeen) PlayStory("expansion");
         else Load(SceneNames.LevelSelect);
     }

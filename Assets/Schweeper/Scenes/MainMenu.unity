@@ -941,19 +941,24 @@ MonoBehaviour:
   - {fileID: 4300000, guid: 73c7c910e6400ab46adde66cdfe90019, type: 2}
   - {fileID: 4300000, guid: f10d8c48f9856ee41b42466894944489, type: 2}
   - {fileID: 4300000, guid: 4863638c20f8789458e5c7c41580a482, type: 2}
-  trashMaterials: []
-  orbitalCount: 222
+  trashMaterials:
+  - {fileID: 2100000, guid: 1e121ca7654f6a2459646772a00d9762, type: 2}
+  - {fileID: 2100000, guid: 9e128d510ad56764593f24ae4ff1d37d, type: 2}
+  - {fileID: 2100000, guid: bb3e02b04cb3b1243a975b12102ed597, type: 2}
+  - {fileID: 2100000, guid: 85ebcef6a7a90f1478429ea3dbde6bb0, type: 2}
+  - {fileID: 2100000, guid: 88801fb26ba037a41906c6ccc99bfaa8, type: 2}
+  orbitalCount: 26
   orbitalRadiusRange: {x: 14, y: 62}
   orbitalHeightRange: {x: -4.5, y: 4.5}
   orbitalSpeedDegRange: {x: 2, y: 6}
   orbitalScaleRange: {x: 0.1, y: 0.1}
-  foregroundCount: 11
+  foregroundCount: 8
   fgViewportX: {x: 0.5, y: 0.8}
   fgViewportY: {x: 0.4, y: 1.1}
   fgDistanceRange: {x: 12, y: 24}
   fgCloseScaleRange: {x: 0.55, y: 1.05}
   fgViewportDriftSpeed: {x: 0.001, y: 0.002}
-  backgroundCount: 111
+  backgroundCount: 10
   bgRadiusRange: {x: 35, y: 92}
   bgHeightRange: {x: -28, y: -10}
   bgScaleRange: {x: 0.45, y: 0.85}

@@ -191,7 +191,7 @@ public class LevelSelectController : MonoBehaviour
         {
             int stars = GameProgress.GetStars(p.id);
             float best = GameProgress.GetBestTime(p.id);
-            if (statusText) statusText.text = "Kesulitan: " + p.difficultyLabel;
+            if (statusText) statusText.text = "Kesulitan: " + p.difficultyLabel + (GameFlow.IsBossPending(p) ? "  |  BOSS MENUNGGU!" : "");
             if (statsText) statsText.text =
                 "Perkiraan sampah<pos=55%>~" + p.EstimatedTrash + "\n" +
                 "Tumpukan<pos=55%>" + p.clusterCount + "\n" +
@@ -205,7 +205,7 @@ public class LevelSelectController : MonoBehaviour
         {
             startButton.gameObject.SetActive(unlocked);
             startButton.interactable = unlocked;
-            if (startLabel) startLabel.text = "MULAI PEMBERSIHAN";
+            if (startLabel) startLabel.text = GameFlow.IsBossPending(p) ? "LAWAN BOSS" : "MULAI PEMBERSIHAN";
         }
     }
 
@@ -224,7 +224,11 @@ public class LevelSelectController : MonoBehaviour
     {
         if (selected == null) return;
         PlanetData p = selected.Data;
-        if (PlanetDatabase.IsUnlocked(p)) GameFlow.StartLevel(p);
+        if (!PlanetDatabase.IsUnlocked(p)) return;
+
+        // Mars sudah bersih tapi boss belum kalah -> langsung ke peringatan boss fight
+        if (GameFlow.IsBossPending(p)) { BossWarningOverlay.PlayThenStartBossFight(); return; }
+        GameFlow.StartLevel(p);
     }
 
     static string Fmt(float t)

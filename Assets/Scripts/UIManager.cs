@@ -51,6 +51,7 @@ public class UIManager : MonoBehaviour
     int lastCollected = -1;
     int lastTotal = -1;
     int lastDronesReady = -1;
+    int lastMinis = -1;
     int lastTotalDrones = -1;
 
     static readonly Color Gold = new Color(1f, 0.82f, 0.2f);
@@ -173,7 +174,17 @@ public class UIManager : MonoBehaviour
             timerText.text = FormatTime(curSec);
         }
 
-        if (trashText && (gm.CollectedTrash != lastCollected || gm.TotalTrash != lastTotal))
+        if (gm.IsBossFight)
+        {
+            // Boss fight tidak ada sampah: kotak ini menampilkan jumlah anakan boss yang masih aktif
+            int minis = BossFightManager.Instance != null ? BossFightManager.Instance.MinisAlive : 0;
+            if (trashText && minis != lastMinis)
+            {
+                lastMinis = minis;
+                trashText.text = "Anakan: " + minis;
+            }
+        }
+        else if (trashText && (gm.CollectedTrash != lastCollected || gm.TotalTrash != lastTotal))
         {
             lastCollected = gm.CollectedTrash;
             lastTotal = gm.TotalTrash;
@@ -232,7 +243,7 @@ public class UIManager : MonoBehaviour
 
         if (won)
         {
-            if (endTitleText) endTitleText.text = gm.IsTutorial ? "LATIHAN SELESAI!" : "PLANET BERSIH!";
+            if (endTitleText) endTitleText.text = gm.IsBossFight ? "BOSS DIKALAHKAN!" : (gm.IsTutorial ? "LATIHAN SELESAI!" : "PLANET BERSIH!");
             if (endInfoText)
             {
                 int hearts = Mothership.Instance ? Mothership.Instance.CurrentHearts : 0;
@@ -244,7 +255,15 @@ public class UIManager : MonoBehaviour
         else
         {
             if (endTitleText) endTitleText.text = "KAPAL HANCUR";
-            if (endInfoText) endInfoText.text = "Sampah terkumpul: " + gm.CollectedTrash + "/" + gm.TotalTrash;
+            if (endInfoText)
+            {
+                if (gm.IsBossFight)
+                {
+                    int pct = Mathf.RoundToInt((BossFightManager.Instance != null ? BossFightManager.Instance.BossHealth01 : 1f) * 100f);
+                    endInfoText.text = "Nyawa boss tersisa: " + pct + "%";
+                }
+                else endInfoText.text = "Sampah terkumpul: " + gm.CollectedTrash + "/" + gm.TotalTrash;
+            }
         }
     }
 

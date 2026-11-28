@@ -20,12 +20,22 @@ public class LevelSpawner : MonoBehaviour
         if (gm == null) return;
         PlanetData cfg = gm.Level;
 
+        // Boss fight: tanpa tumpukan sampah, meteor dibuat sedikit agar pemain bisa menghindari terjangan
+        int clusterCount = cfg.clusterCount;
+        int asteroidCount = cfg.asteroidCount;
+        if (GameFlow.BossFightActive)
+        {
+            clusterCount = 0;
+            var bm = BossFightManager.Instance;
+            asteroidCount = bm != null ? bm.asteroidCount : 6;
+        }
+
         if (seed != 0) Random.InitState(seed);
         float R = gm.playAreaRadius * 0.9f;
         var placedClusters = new List<Vector3>();
         var placedAsteroids = new List<Vector3>();
 
-        for (int i = 0; i < cfg.clusterCount && clusterPrefabs.Length > 0; i++)
+        for (int i = 0; i < clusterCount && clusterPrefabs.Length > 0; i++)
         {
             Vector3 p = Vector3.zero;
             if (gm.IsTutorial && i == 0)
@@ -46,7 +56,7 @@ public class LevelSpawner : MonoBehaviour
                 }
                 if (!found)
                 {
-                    float ang = (i / (float)Mathf.Max(1, cfg.clusterCount)) * Mathf.PI * 2f;
+                    float ang = (i / (float)Mathf.Max(1, clusterCount)) * Mathf.PI * 2f;
                     float dist = Mathf.Lerp(safeRadiusAroundStart + 4f, R, 0.65f);
                     p = new Vector3(Mathf.Cos(ang) * dist, 0f, Mathf.Sin(ang) * dist);
                 }
@@ -57,7 +67,7 @@ public class LevelSpawner : MonoBehaviour
             c.Setup(Random.Range(cfg.trashRange.x, cfg.trashRange.y + 1));
         }
 
-        for (int i = 0; i < cfg.asteroidCount && asteroidPrefabs.Length > 0; i++)
+        for (int i = 0; i < asteroidCount && asteroidPrefabs.Length > 0; i++)
         {
             Vector3 p = Vector3.zero;
             bool found = false;
@@ -77,7 +87,7 @@ public class LevelSpawner : MonoBehaviour
             }
             if (!found)
             {
-                float ang = (i / (float)Mathf.Max(1, cfg.asteroidCount)) * Mathf.PI * 2f + 0.5f;
+                float ang = (i / (float)Mathf.Max(1, asteroidCount)) * Mathf.PI * 2f + 0.5f;
                 p = new Vector3(Mathf.Cos(ang) * (safeRadiusAroundStart + 6f), 0f, Mathf.Sin(ang) * (safeRadiusAroundStart + 6f));
             }
             placedAsteroids.Add(p);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -7,7 +8,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class DroneController : MonoBehaviour
 {
-    enum Phase { ToTarget, Collecting, Returning }
+    enum Phase { ToTarget, Collecting, Returning, Attacking }
 
     [Header("Stats")]
     public int capacity = 5;
@@ -20,12 +21,21 @@ public class DroneController : MonoBehaviour
     public float avoidDistance = 5f;
     public float avoidStrength = 2.5f;
 
+    [Header("Serangan (boss fight)")]
+    public int attackDamage = 1;
+    public float attackReach = 0.8f;         // tambahan jarak di luar hitRadius target
+
     [Header("FX (opsional)")]
     public GameObject destroyEffect;
+
+    /// <summary>Semua drone yang sedang aktif (dipakai boss untuk memeriksa drone di jalur terjangan).</summary>
+    public static readonly List<DroneController> Active = new List<DroneController>();
 
     Rigidbody rb;
     Mothership home;
     DebrisCluster target;
+    AttackableTarget attackTarget;
+    bool attackReserved;
     int reserved;
     int cargo;
     bool hasCargo;
@@ -47,11 +57,32 @@ public class DroneController : MonoBehaviour
         rb.sleepThreshold = 0f;
     }
 
+    void OnEnable()  { Active.Add(this); }
+    void OnDisable() { Active.Remove(this); }
+
     public void Init(Mothership ship, DebrisCluster cluster, int reservedAmount)
     {
         home = ship;
         target = cluster;
         reserved = reservedAmount;
+    }
+
+    /// <summary>Mode serang: terbang ke target (boss / anakan), menyerang sekali, lalu pulang.</summary>
+    public void InitAttack(Mothership ship, AttackableTarget victim)
+    {
+        home = ship;
+        attackTarget = victim;
+        attackReserved = true;
+        phase = Phase.Attacking;
+    }
+
+    /// <summary>Dihancurkan musuh (terjangan boss).</summary>
+    public void KillByEnemy() { Die(); }
+
+    void ReleaseAttackReservation()
+    {
+        if (attackReserved && attackTarget != null) attackTarget.ReleaseHit();
+        attackReserved = false;
     }
 
     void FixedUpdate()
@@ -86,6 +117,22 @@ public class DroneController : MonoBehaviour
                     cargo = target != null ? target.Take(reserved) : 0;
                     reserved = 0;
                     hasCargo = cargo > 0;
+                    phase = Phase.Returning;
+                }
+                break;
+
+            case Phase.Attacking:
+                if (attackTarget == null || !attackTarget.CanBeAttacked)
+                {
+                    ReleaseAttackReservation();
+                    phase = Phase.Returning;
+                    break;
+                }
+                MoveToward(attackTarget.Position, dt);
+                if (FlatDistance(attackTarget.Position) <= attackTarget.hitRadius + attackReach)
+                {
+                    attackReserved = false;
+                    attackTarget.ApplyDroneHit(attackDamage, rb.position);
                     phase = Phase.Returning;
                 }
                 break;
@@ -160,6 +207,7 @@ public class DroneController : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
+        ReleaseAttackReservation();
         if (target != null)
         {
             if (hasCargo) target.Restore(cargo);       // sampah jatuh kembali ke tumpukan

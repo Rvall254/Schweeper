@@ -252,6 +252,57 @@ public class Mothership : MonoBehaviour
         return launched > 0;
     }
 
+    /// <summary>Kirim drone untuk menyerang target (boss / anakan). Mengembalikan true jika ada drone yang diluncurkan.</summary>
+    public bool LaunchAttackDrones(AttackableTarget target)
+    {
+        if (target == null || dronePrefab == null) return false;
+
+        if (!target.CanBeAttacked)
+        {
+            string msg = target.CannotAttackMessage;
+            if (!string.IsNullOrEmpty(msg) && UIManager.Instance) UIManager.Instance.ShowToast(msg);
+            return false;
+        }
+
+        Vector3 flat = target.Position - transform.position; flat.y = 0;
+        if (flat.magnitude - target.hitRadius > launchRange)
+        {
+            if (UIManager.Instance) UIManager.Instance.ShowToast("Terlalu jauh! Dekati target.");
+            return false;
+        }
+        if (DronesReady <= 0)
+        {
+            if (UIManager.Instance) UIManager.Instance.ShowToast("Semua drone sedang bertugas!");
+            return false;
+        }
+
+        int launched = 0;
+        while (launched < dronesPerLaunch && DronesReady > 0)
+        {
+            if (!target.TryReserveHit()) break;
+
+            Vector3 spawn = dockPoint ? dockPoint.position : transform.position;
+            Vector2 jitter = UnityEngine.Random.insideUnitCircle * 1.5f;
+            spawn += new Vector3(jitter.x, 0, jitter.y);
+            spawn.y = 0f;
+
+            DroneController d = Instantiate(dronePrefab, spawn, transform.rotation);
+            d.InitAttack(this, target);
+            DronesReady--;
+            launched++;
+        }
+
+        if (launched > 0)
+        {
+            if (OnDronesLaunched != null) OnDronesLaunched();
+        }
+        else if (UIManager.Instance)
+        {
+            UIManager.Instance.ShowToast("Target sudah dikejar drone lain.");
+        }
+        return launched > 0;
+    }
+
     public void ReceiveDrone(int cargo)
     {
         if (GameManager.Instance) GameManager.Instance.Deposit(cargo);
@@ -284,6 +335,31 @@ public class Mothership : MonoBehaviour
             SetBodyVisible(true);
             GameManager.Instance.Lose();
         }
+    }
+
+    /// <summary>Seperti TakeDamage, tetapi mengembalikan true hanya jika heart benar-benar berkurang (tidak kebal).</summary>
+    public bool TryTakeHit(int hearts = 1)
+    {
+        if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return false;
+        if (IsInvulnerable) return false;
+        TakeDamage(hearts);
+        return true;
+    }
+
+    /// <summary>Tambah heart (maksimal maxHearts). True jika berhasil menambah.</summary>
+    public bool Heal(int amount = 1)
+    {
+        if (CurrentHearts <= 0 || CurrentHearts >= maxHearts) return false;
+        CurrentHearts = Mathf.Min(maxHearts, CurrentHearts + Mathf.Max(1, amount));
+        return true;
+    }
+
+    /// <summary>Dorongan setelah terkena serangan (meluncur lalu melambat, sama seperti glide dash).</summary>
+    public void Knockback(Vector3 direction, float speed)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f) return;
+        velocity = direction.normalized * speed;
     }
 
     void OnTriggerEnter(Collider other) { HandleHit(other); }

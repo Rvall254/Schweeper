@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
 
     public PlanetData Level { get; private set; }
     public bool IsTutorial { get; private set; }
+    public bool IsBossFight { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
     public float ElapsedTime { get; private set; }
     public int TotalTrash { get; private set; }
@@ -39,6 +40,7 @@ public class GameManager : MonoBehaviour
 
         Level = GameFlow.Level;
         IsTutorial = GameFlow.TutorialActive;
+        IsBossFight = GameFlow.BossFightActive;
         if (Level.parTime > 0f) parTimeSeconds = Level.parTime;
 
         Asteroid.HazardsEnabled = true;
@@ -75,7 +77,8 @@ public class GameManager : MonoBehaviour
         Paused = false;
         TutorialTimerPaused = false;
         LastStars = CalculateStars();
-        GameProgress.SaveResult(Level.id, LastStars, ElapsedTime);
+        // Boss fight disimpan terpisah (mars_boss) agar tidak menimpa waktu terbaik pembersihan planet
+        GameProgress.SaveResult(IsBossFight ? Level.id + "_boss" : Level.id, LastStars, ElapsedTime);
         if (IsTutorial) GameProgress.TutorialDone = true;
         Time.timeScale = 0f;
     }
