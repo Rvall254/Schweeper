@@ -142,9 +142,10 @@ public class BossController : AttackableTarget
         if (visual == null) visual = GetComponentInChildren<SharkVisual>();
         if (visual == null)
         {
-            visual = SharkVisual.CreateFallback(transform, 9f, new Color(0.55f, 0.6f, 0.66f));
+            // dibuat lewat kode (tanpa prefab): model langsung dari Sharkbot+Animation.fbx
+            visual = SharkVisual.CreateDefault(transform, 9f, new Color(0.55f, 0.6f, 0.66f));
             hitRadius = 3.8f;
-            hoverRadius = 6f;
+            hoverRadius = 6.5f;
         }
 
         var lg = new GameObject("BossStateLight");

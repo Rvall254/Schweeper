@@ -142,9 +142,28 @@ public class BossHealthBarUI : MonoBehaviour
 
         bar.nameText = MakeText(rt, "NameText", new Vector2(0f, -2f), new Vector2(640f, 30f), 24f, TextAlignmentOptions.Center);
 
-        var frame = MakeImage(rt, "Frame", new Vector2(0f, -34f), new Vector2(640f, 48f), new Color(0.05f, 0.06f, 0.1f, 0.85f));
+        var frame = MakeImage(rt, "Frame", new Vector2(0f, -34f), new Vector2(640f, 50f), new Color(0.05f, 0.06f, 0.1f, 0.85f));
         bar.ghost = MakeStretched(frame, "Ghost", 6f, new Color(1f, 0.85f, 0.35f, 0.9f));
         bar.fill = MakeStretched(frame, "Fill", 6f, new Color(0.9f, 0.15f, 0.15f, 1f));
+
+        // Pakai sprite UI Kit jika ditemukan (langsung dari UIKit, tanpa prefab); jika tidak, warna polos
+        Sprite frameSprite = BossModelProvider.LoadSprite("HUD_Bar_Frame");
+        Sprite fillSprite = BossModelProvider.LoadSprite("HUD_Bar_Fill_Red");
+        if (frameSprite != null)
+        {
+            frame.sprite = frameSprite;
+            frame.type = Image.Type.Sliced;
+            frame.color = Color.white;
+        }
+        if (fillSprite != null)
+        {
+            bar.fill.sprite = fillSprite;
+            bar.fill.color = Color.white;
+            bar.ghost.sprite = fillSprite;
+            bar.ghost.color = new Color(1f, 0.85f, 0.35f, 0.95f);
+            SetInset(bar.fill.rectTransform, 12f);
+            SetInset(bar.ghost.rectTransform, 12f);
+        }
         // mode non-filled: skala lewat anchorMax.x
         bar.ghost.rectTransform.pivot = new Vector2(0f, 0.5f);
         bar.fill.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -157,6 +176,12 @@ public class BossHealthBarUI : MonoBehaviour
 
         bar.stateText = MakeText(rt, "StateText", new Vector2(0f, -86f), new Vector2(640f, 28f), 22f, TextAlignmentOptions.Center);
         return bar;
+    }
+
+    static void SetInset(RectTransform r, float inset)
+    {
+        r.offsetMin = new Vector2(inset, inset);
+        r.offsetMax = new Vector2(-inset, -inset);
     }
 
     static Image MakeImage(RectTransform parent, string n, Vector2 pos, Vector2 size, Color c)
@@ -204,6 +229,8 @@ public class BossHealthBarUI : MonoBehaviour
         t.color = Color.white;
         t.raycastTarget = false;
         t.text = "";
+        var font = Resources.Load<TMP_FontAsset>("Fonts & Materials/Bungee-Regular SDF");
+        if (font != null) t.font = font;
         return t;
     }
 }

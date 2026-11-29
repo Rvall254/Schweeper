@@ -13,7 +13,11 @@ public class BossFightManager : MonoBehaviour
 {
     public static BossFightManager Instance { get; private set; }
 
-    [Header("Prefab (dibuat menu Schweeper > Boss > Setup; boleh kosong = model cadangan)")]
+    [Header("Model boss")]
+    [Tooltip("True = boss & anakan dibuat lewat kode langsung dari Sharkbot+Animation.fbx (tanpa prefab). False = pakai prefab di bawah jika ada.")]
+    public bool preferDirectModel = true;
+
+    [Header("Prefab (OPSIONAL, tidak perlu diisi)")]
     public BossController bossPrefab;
     public MiniShark miniPrefab;
     public BossHealthBarUI healthBarPrefab;
@@ -55,6 +59,20 @@ public class BossFightManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+#if UNITY_EDITOR
+    // Tombol Y (Editor saja): putar model hiu 90 derajat sampai kepala menghadap ke depan. Nilainya diingat otomatis.
+    void Update()
+    {
+        if (!Input.GetKeyDown(KeyCode.Y)) return;
+        float y = Mathf.Repeat(BossModelProvider.YawOffset + 90f, 360f);
+        BossModelProvider.YawOffset = y;
+        foreach (var v in FindObjectsByType<SharkVisual>(FindObjectsSortMode.None))
+            if (v != null) v.SetYaw(y);
+        Debug.Log("[Boss] Yaw Offset model = " + y + ". Untuk build, isi BossModelProvider.DefaultYawOffset dengan angka ini.");
+        if (UIManager.Instance != null) UIManager.Instance.ShowToast("Yaw model: " + y + " derajat (tekan Y lagi untuk memutar)");
+    }
+#endif
+
     void Start()
     {
         StartCoroutine(BeginFight());
@@ -71,9 +89,13 @@ public class BossFightManager : MonoBehaviour
             yield break;
         }
 
+        if (!BossModelProvider.Available)
+            Debug.LogWarning("BossFightManager: Sharkbot+Animation.fbx tidak ditemukan di " + BossModelProvider.EditorModelPath +
+                             ". Boss memakai model cadangan dari primitive.");
+
         SetupHud();
 
-        BossController b = bossPrefab != null ? Instantiate(bossPrefab) : CreateFallbackBoss();
+        BossController b = UseDirectModel || bossPrefab == null ? CreateBoss() : Instantiate(bossPrefab);
         b.name = "Sharkbot Boss";
         Boss = b;
         b.Begin(ship, this, miniPrefab);
@@ -89,24 +111,20 @@ public class BossFightManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------ pembuatan objek
-    BossController CreateFallbackBoss()
+    /// <summary>True jika boss dibuat lewat kode dari FBX (bukan prefab).</summary>
+    bool UseDirectModel { get { return preferDirectModel && BossModelProvider.Available; } }
+
+    BossController CreateBoss()
     {
-        Debug.LogWarning("BossFightManager: prefab boss belum dibuat, memakai model cadangan. Jalankan menu Schweeper > Boss > Setup Boss Fight.");
-        var go = new GameObject("Sharkbot (cadangan)");
-        var b = go.AddComponent<BossController>();
-        b.hitRadius = 3.8f;
-        b.hoverRadius = 6f;
-        return b;
+        // BossController.Awake memasang model dari Sharkbot+Animation.fbx (atau model cadangan jika FBX tidak ditemukan)
+        return new GameObject("Sharkbot Boss").AddComponent<BossController>();
     }
 
-    MiniShark CreateFallbackMini(Vector3 pos, Quaternion rot)
+    MiniShark CreateMini(Vector3 pos, Quaternion rot)
     {
-        var go = new GameObject("SharkbotMini (cadangan)");
+        var go = new GameObject("SharkbotMini");
         go.transform.SetPositionAndRotation(pos, rot);
-        var m = go.AddComponent<MiniShark>();
-        m.hitRadius = 1.9f;
-        m.hoverRadius = 3.2f;
-        return m;
+        return go.AddComponent<MiniShark>();
     }
 
     public void SpawnMinis(BossController boss, int count)
@@ -121,7 +139,7 @@ public class BossFightManager : MonoBehaviour
             pos.y = 0f;
             Quaternion rot = boss.transform.rotation;
 
-            MiniShark m = miniPrefab != null ? Instantiate(miniPrefab, pos, rot) : CreateFallbackMini(pos, rot);
+            MiniShark m = UseDirectModel || miniPrefab == null ? CreateMini(pos, rot) : Instantiate(miniPrefab, pos, rot);
             m.Begin(ship, this, boss.Phase >= 3 ? 1.15f : 1f);
             Minis.Add(m);
         }

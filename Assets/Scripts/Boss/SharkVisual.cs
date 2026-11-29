@@ -13,7 +13,7 @@ public class SharkVisual : MonoBehaviour
 {
     [Header("Model")]
     public Transform wrapper;              // child yang membungkus model FBX (menerima yaw, skala, dan penempatan)
-    public float targetLength = 9f;        // panjang hiu (unit dunia) setelah disesuaikan
+    public float targetLength = 15f;        // panjang hiu (unit dunia) setelah disesuaikan
     public float yawOffset = 0f;           // putar model agar kepala menghadap +Z (panah biru) root
     public bool autoFit = true;
 
@@ -47,10 +47,28 @@ public class SharkVisual : MonoBehaviour
     {
         block = new MaterialPropertyBlock();
         if (wrapper == null && transform.childCount > 0) wrapper = transform.GetChild(0);
+        if (wrapper != null) Build();
+    }
+
+    /// <summary>Kumpulkan renderer, sesuaikan ukuran/arah, dan siapkan animasi. Dipanggil otomatis, atau manual setelah model dipasang lewat kode.</summary>
+    public void Build()
+    {
+        if (block == null) block = new MaterialPropertyBlock();
+        if (hasGraph && graph.IsValid()) graph.Destroy();
+        hasGraph = false;
         Refresh();
         if (autoFit) Fit();
         CaptureBase();
         SetupAnimation();
+    }
+
+    /// <summary>Ubah yaw model lalu sesuaikan ulang (dipakai tombol Y di Editor).</summary>
+    public void SetYaw(float yaw)
+    {
+        yawOffset = yaw;
+        if (wrapper == null) return;
+        Fit();
+        CaptureBase();
     }
 
     /// <summary>Kumpulkan ulang renderer (dipakai juga oleh model fallback).</summary>
@@ -59,7 +77,12 @@ public class SharkVisual : MonoBehaviour
         renderers.Clear();
         if (wrapper == null) return;
         foreach (var r in wrapper.GetComponentsInChildren<Renderer>(true))
-            if (r is MeshRenderer || r is SkinnedMeshRenderer) renderers.Add(r);
+        {
+            if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+            renderers.Add(r);
+            var smr = r as SkinnedMeshRenderer;
+            if (smr != null) smr.updateWhenOffscreen = true;      // cegah model menghilang saat animasi keluar dari bounds
+        }
     }
 
     void CaptureBase()
@@ -219,6 +242,42 @@ public class SharkVisual : MonoBehaviour
                 if (renderers[i] != null) renderers[i].SetPropertyBlock(null);
             applied = false;
         }
+    }
+
+    // ------------------------------------------------------------ model langsung dari FBX
+    /// <summary>Buat visual dari model FBX (tanpa prefab). Model diinstansiasi langsung dari file FBX.</summary>
+    public static SharkVisual CreateFromModel(Transform parent, GameObject modelAsset, AnimationClip[] clipList, float length, float yaw)
+    {
+        var holder = new GameObject("Visual");
+        holder.transform.SetParent(parent, false);
+        var sv = holder.AddComponent<SharkVisual>();      // Awake: belum ada model, tidak melakukan apa-apa
+
+        var wrapperGO = new GameObject("ModelWrapper");
+        wrapperGO.transform.SetParent(holder.transform, false);
+
+        GameObject model = Instantiate(modelAsset, wrapperGO.transform);
+        model.name = "Model";
+
+        sv.wrapper = wrapperGO.transform;
+        sv.targetLength = length;
+        sv.yawOffset = yaw;
+        sv.clips = clipList;
+        sv.autoFit = true;
+        sv.Build();
+        return sv;
+    }
+
+    /// <summary>Pakai FBX Sharkbot jika ada; jika tidak, model cadangan dari primitive.</summary>
+    public static SharkVisual CreateDefault(Transform parent, float length, Color fallbackColor)
+    {
+        GameObject model;
+        AnimationClip[] clipList;
+        if (BossModelProvider.TryGet(out model, out clipList))
+            return CreateFromModel(parent, model, clipList, length, BossModelProvider.YawOffset);
+
+        Debug.LogWarning("SharkVisual: model Sharkbot+Animation.fbx tidak ditemukan (" + BossModelProvider.EditorModelPath +
+                         "). Memakai model cadangan dari primitive.");
+        return CreateFallback(parent, length, fallbackColor);
     }
 
     // ------------------------------------------------------------ model cadangan (tanpa FBX)

@@ -38,7 +38,7 @@ public class MiniShark : AttackableTarget
         if (visual == null) visual = GetComponentInChildren<SharkVisual>();
         if (visual == null)
         {
-            visual = SharkVisual.CreateFallback(transform, visualLength, new Color(0.8f, 0.5f, 0.4f));
+            visual = SharkVisual.CreateDefault(transform, visualLength, new Color(0.8f, 0.5f, 0.4f));
             hitRadius = 1.9f;
             hoverRadius = 3.2f;
         }
